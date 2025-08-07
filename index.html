@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisageBot | Consultoria de Beleza Completa</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.5.0/css/glide.core.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #ff6b6b;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f0ff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--dark);
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
+        .upload-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 10px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: #f9f3ff;
+            transform: translateY(-3px);
+        }
+
+        #selfieInput {
+            display: none;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 0;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .upload-btn:hover {
+            background: #6a1bb9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+
+        #previewImage {
+            max-width: 300px;
+            border-radius: 10px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-header h2 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .analysis-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .face-shape-details {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #f9f3ff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .face-shape-icon {
+            font-size: 3rem;
+            margin-right: 20px;
+            color: var(--primary);
+        }
+
+        .face-shape-desc {
+            flex: 1;
+        }
+
+        .face-shape-desc h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .glide {
+            margin: 20px 0;
+        }
+
+        .glide__slide {
+            padding: 0 10px;
+        }
+
+        .option-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #eee;
+            height: 100%;
+        }
+
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .option-image {
+            height: 180px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .option-content {
+            padding: 20px;
+        }
+
+        .option-content h4 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .option-content p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .affiliate-btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .affiliate-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .color-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .color-box:hover {
+            transform: scale(1.1);
+        }
+
+        .color-box::after {
+            content: attr(data-color);
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--dark);
+        }
+
+        .disclaimer {
+            font-size: 0.8rem;
+            color: #999;
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .glide__arrows {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .glide__arrow {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .glide__arrow:hover {
+            background: #6a1bb9;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .face-shape-details {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .face-shape-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> VisageBot PRO</h1>
+            <p class="subtitle">Análise facial completa com recomendações personalizadas de beleza</p>
+        </header>
+
+        <section class="upload-section">
+            <h2>Comece Sua Análise</h2>
+            <p>Envie uma selfie bem iluminada para receber recomendações personalizadas</p>
+            
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="selfieInput" accept="image/*" capture="user">
+                <label for="selfieInput" class="upload-btn">
+                    <i class="fas fa-camera"></i> Tirar Foto ou Enviar Imagem
+                </label>
+                <p>Arraste e solte sua foto aqui</p>
+                <img id="previewImage" alt="Sua selfie aparecerá aqui">
+            </div>
+        </section>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analisando sua foto e criando recomendações personalizadas...</p>
+        </div>
+
+        <section class="results" id="results">
+            <div class="result-header">
+                <h2><i class="fas fa-star"></i> Sua Análise Personalizada</h2>
+                <p>Baseado nas características do seu rosto e tom de pele</p>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">
+                    <i class="fas fa-user-circle"></i>
+                    <h3>Seu Perfil Facial</h3>
+                </div>
+                
+                <div class="face-shape-details" id="faceShapeDetails">
+                    <div class="face-shape-icon">
+                        <i class="fas fa-egg"></i>
+                    </div>
+                    <div class="face-shape-desc">
+                        <h3 id="faceShapeTitle">Formato do Rosto</h3>
+                        <p id="faceShapeDesc">Carregando análise...</p>
+                    </div>
+                </div>
+                
+                <div class="skin-tone-details" style="margin-top: 20px;">
+                    <h4><i class="fas fa-palette"></i> Tom de Pele</h4>
+                    <p id="skinToneDesc">Carregando análise...</p>
+                    <div class="color-palette" id="colorPalette"></div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">
+                    <i class="fas fa-cut"></i>
+                    <h3>Cortes de Cabelo Recomendados</h3>
+                </div>
+                <p>Estes estilos foram selecionados para harmonizar com seu formato facial</p>
+                
+                <div class="glide haircut-glide">
+                    <div class="glide__track" data-glide-el="track">
+                        <div class="glide__slides" id="hairOptions">
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1610878180933-123728745d22?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>French Bob</h4>
+                                        <p>Curto, elegante, com franja leve, ideal para todos os tipos de cabelo</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Long Bob</h4>
+                                        <p>Versátil, com comprimento até os ombros, perfeito para um visual moderno</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Pixie Cut</h4>
+                                        <p>Ousado e curto, valoriza traços faciais com baixa manutenção</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glide__arrows" data-glide-el="controls">
+                        <button class="glide__arrow glide__arrow--left" data-glide-dir="<"><i class="fas fa-chevron-left"></i></button>
+                        <button class="glide__arrow glide__arrow--right" data-glide-dir=">"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">
+                    <i class="fas fa-palette"></i>
+                    <h3>Cores de Cabelo Recomendadas</h3>
+                </div>
+                <p>Estas tonalidades vão realçar sua beleza natural</p>
+                
+                <div class="glide color-glide">
+                    <div class="glide__track" data-glide-el="track">
+                        <div class="glide__slides" id="colorOptions">
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1610878180933-123728745d22?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Ruivo Acobreado</h4>
+                                        <p>Quente e vibrante, ideal para diversos tons de pele</p>
+                                        <a href="#" class="affiliate-btn" target="_blank">Ver produtos</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120732f3b33?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Loiro Mel</h4>
+                                        <p>Tom natural e quente, perfeito para um visual iluminado</p>
+                                        <a href="#" class="affiliate-btn" target="_blank">Ver produtos</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1517841903207-ec68ea191704?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Castanho Café</h4>
+                                        <p>Tom escuro e sofisticado, versátil para todos os estilos</p>
+                                        <a href="#" class="affiliate-btn" target="_blank">Ver produtos</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glide__arrows" data-glide-el="controls">
+                        <button class="glide__arrow glide__arrow--left" data-glide-dir="<"><i class="fas fa-chevron-left"></i></button>
+                        <button class="glide__arrow glide__arrow--right" data-glide-dir=">"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">
+                    <i class="fas fa-tshirt"></i>
+                    <h3>Acessórios Ideais</h3>
+                </div>
+                <p>Estes itens complementarão suas características faciais</p>
+                
+                <div class="glide accessory-glide">
+                    <div class="glide__track" data-glide-el="track">
+                        <div class="glide__slides" id="accessoryOptions">
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1518998053901-5348d3961a04?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Brincos Longos e Finos</h4>
+                                        <p>Harmoniza com rostos oval</p>
+                                        <a href="#" class="affiliate-btn" target="_blank">Comprar</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://images.unsplash.com/photo-1587049633312-d4c9e2e89a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80')"></div>
+                                    <div class="option-content">
+                                        <h4>Óculos Retangulares</h4>
+                                        <p>Equilibra proporções faciais</p>
+                                        <a href="#" class="affiliate-btn" target="_blank">Comprar</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glide__arrows" data-glide-el="controls">
+                        <button class="glide__arrow glide__arrow--left" data-glide-dir="<"><i class="fas fa-chevron-left"></i></button>
+                        <button class="glide__arrow glide__arrow--right" data-glide-dir=">"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h3>Produtos Recomendados</h3>
+                </div>
+                <p>Itens selecionados especialmente para suas necessidades</p>
+                
+                <div class="glide product-glide">
+                    <div class="glide__track" data-glide-el="track">
+                        <div class="glide__slides" id="productList">
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://m.media-amazon.com/images/I/71YHhO9f3QL._AC_UF1000,1000_QL80_.jpg')"></div>
+                                    <div class="option-content">
+                                        <h4>Tintura L'Oréal Paris Casting Creme Gloss</h4>
+                                        <p>Cobertura 100% dos fios brancos, tom castanho natural</p>
+                                        <div class="product-price">R$ 39,90</div>
+                                        <a href="#" class="affiliate-btn" target="_blank">Comprar</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://m.media-amazon.com/images/I/61l+Xx5WEYL._AC_UF1000,1000_QL80_.jpg')"></div>
+                                    <div class="option-content">
+                                        <h4>Shampoo Desamarelador L'Oréal Professionnel</h4>
+                                        <p>Neutraliza tons amarelados em cabelos loiros</p>
+                                        <div class="product-price">R$ 59,90</div>
+                                        <a href="#" class="affiliate-btn" target="_blank">Comprar</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glide__slide">
+                                <div class="option-card">
+                                    <div class="option-image" style="background-image: url('https://m.media-amazon.com/images/I/71q0gUc9ZKL._AC_UF1000,1000_QL80_.jpg')"></div>
+                                    <div class="option-content">
+                                        <h4>Máscara de Hidratação Kérastase Nutritive</h4>
+                                        <p>Reparação intensiva para cabelos danificados</p>
+                                        <div class="product-price">R$ 149,90</div>
+                                        <a href="#" class="affiliate-btn" target="_blank">Comprar</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glide__arrows" data-glide-el="controls">
+                        <button class="glide__arrow glide__arrow--left" data-glide-dir="<"><i class="fas fa-chevron-left"></i></button>
+                        <button class="glide__arrow glide__arrow--right" data-glide-dir=">"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="disclaimer">
+                * Alguns links são afiliados. Ao comprar através deles, você apoia o VisageBot sem pagar nada a mais por isso.
+            </p>
+        </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Glide.js/3.5.0/glide.min.js"></script>
+    <script>
+        // Elementos DOM
+        const selfieInput = document.getElementById('selfieInput');
+        const previewImage = document.getElementById('previewImage');
+        const uploadArea = document.getElementById('uploadArea');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        
+        // Banco de dados completo
+        const beautyDatabase = {
+            faceShapes: {
+                oval: {
+                    title: "Rosto Oval",
+                    desc: "Seu rosto oval é considerado o formato mais versátil, com proporções equilibradas que permitem experimentar diversos estilos de corte e acessórios.",
+                    icon: "fas fa-egg",
+                    hairStyles: ["French Bob", "Long Bob", "Pixie Cut", "Corte em Camadas", "Curly Mullet"],
+                    accessories: ["Brincos longos e finos", "Óculos retangulares", "Colares em V"],
+                    colors: ["#FFD700", "#CD853F", "#8B4513", "#A0522D"],
+                    hairColors: ["Ruivo Acobreado", "Loiro Mel", "Castanho Café", "Ômbre Hair"]
+                },
+                round: {
+                    title: "Rosto Redondo",
+                    desc: "Seu rosto redondo tem contornos suaves e proporções semelhantes de largura e comprimento. Cortes que adicionam altura e estrutura são ideais.",
+                    icon: "fas fa-circle",
+                    hairStyles: ["Corte assimétrico", "Franja longa e lateral", "Camadas longas", "Top knot", "Ondas definidas"],
+                    accessories: ["Brincos geométricos", "Óculos quadrados", "Colares longos"],
+                    colors: ["#9370DB", "#4169E1", "#87CEEB", "#4682B4"],
+                    hairColors: ["Preto profundo", "Castanho escuro", "Mechas claras", "Balayage"]
+                },
+                square: {
+                    title: "Rosto Quadrado",
+                    desc: "Seu rosto quadrado tem uma mandíbula bem definida e testa larga. Estilos que suavizam os ângulos e adicionam volume no topo são perfeitos.",
+                    icon: "fas fa-square",
+                    hairStyles: ["Cabelo médio com ondas", "Franja arredondada", "Corte em camadas", "Bob arredondado", "Cachos soltos"],
+                    accessories: ["Brincos redondos", "Óculos ovais", "Colares curtos e arredondados"],
+                    colors: ["#FF6347", "#FF4500", "#FF8C00", "#FFA500"],
+                    hairColors: ["Castanho dourado", "Loiro morango", "Ruivo intenso", "Mechas caramelizadas"]
+                }
+            },
+            
+            skinTones: {
+                fair: {
+                    name: "Claro",
+                    desc: "Sua pele clara combina com tons suaves e frios. Evite cores muito escuras que podem criar muito contraste.",
+                    colors: ["#FFE4E1", "#FFF0F5", "#F0F8FF", "#E6E6FA"]
+                },
+                light: {
+                    name: "Claro-Médio",
+                    desc: "Sua pele claro-média permite uma variedade de cores, mas tons médios e levemente quentes realçam seu brilho natural.",
+                    colors: ["#FFDAB9", "#FFE4B5", "#FAFAD2", "#EEE8AA"]
+                },
+                medium: {
+                    name: "Médio",
+                    desc: "Sua pele média é versátil e combina com tons quentes e terrosos que complementam seu tom natural.",
+                    colors: ["#DAA520", "#CD853F", "#B8860B", "#D2691E"]
+                }
+            },
+            
+            hairProducts: [
+                {
+                    name: "Tintura L'Oréal Paris Casting Creme Gloss",
+                    desc: "Cobertura 100% dos fios brancos, tom castanho natural",
+                    price: "R$ 39,90",
+                    image: "https://m.media-amazon.com/images/I/71YHhO9f3QL._AC_UF1000,1000_QL80_.jpg",
+                    link: "#"
+                },
+                {
+                    name: "Shampoo Desamarelador L'Oréal Professionnel",
+                    desc: "Neutraliza tons amarelados em cabelos loiros",
+                    price: "R$ 59,90",
+                    image: "https://m.media-amazon.com/images/I/61l+Xx5WEYL._AC_UF1000,1000_QL80_.jpg",
+                    link: "#"
+                },
+                {
+                    name: "Máscara de Hidratação Kérastase Nutritive",
+                    desc: "Reparação intensiva para cabelos danificados",
+                    price: "R$ 149,90",
+                    image: "https://m.media-amazon.com/images/I/71q0gUc9ZKL._AC_UF1000,1000_QL80_.jpg",
+                    link: "#"
+                }
+            ]
+        };
+
+        // Inicializa carrosseis
+        let haircutGlide, colorGlide, accessoryGlide, productGlide;
+
+        // Manipulador de upload de imagem
+        selfieInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                previewImage.src = event.target.result;
+                previewImage.style.display = 'block';
+                uploadArea.querySelector('p').textContent = 'Imagem selecionada:';
+                
+                // Mostra loading e inicia análise
+                loading.style.display = 'block';
+                setTimeout(() => {
+                    analyzeImage();
+                    loading.style.display = 'none';
+                    results.style.display = 'block';
+                    
+                    // Inicializa carrosseis após os elementos serem criados
+                    initGlide();
+                }, 1500);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function initGlide() {
+            // Configurações dos carrosseis
+            const glideOptions = {
+                type: 'carousel',
+                perView: 3,
+                gap: 20,
+                breakpoints: {
+                    800: { perView: 2 },
+                    500: { perView: 1 }
+                }
+            };
+            
+            haircutGlide = new Glide('.haircut-glide', glideOptions).mount();
+            colorGlide = new Glide('.color-glide', glideOptions).mount();
+            accessoryGlide = new Glide('.accessory-glide', glideOptions).mount();
+            productGlide = new Glide('.product-glide', glideOptions).mount();
+        }
+
+        // Função de análise (simulada)
+        function analyzeImage() {
+            // Seleciona aleatoriamente do banco de dados para simular IA
+            const faceShapes = Object.keys(beautyDatabase.faceShapes);
+            const skinTones = Object.keys(beautyDatabase.skinTones);
+            
+            const randomFaceShape = faceShapes[Math.floor(Math.random() * faceShapes.length)];
+            const randomSkinTone = skinTones[Math.floor(Math.random() * skinTones.length)];
+            
+            const faceData = beautyDatabase.faceShapes[randomFaceShape];
+            const skinData = beautyDatabase.skinTones[randomSkinTone];
+            
+            // Preenche os resultados
+            document.getElementById('faceShapeTitle').textContent = faceData.title;
+            document.getElementById('faceShapeDesc').textContent = faceData.desc;
+            document.querySelector('.face-shape-icon i').className = faceData.icon;
+            
+            document.getElementById('skinToneDesc').textContent = 
+                `Tom de pele ${skinData.name}: ${skinData.desc}`;
+            
+            // Paleta de cores
+            const colorPalette = document.getElementById('colorPalette');
+            colorPalette.innerHTML = '';
+            skinData.colors.forEach(color => {
+                const colorBox = document.createElement('div');
+                colorBox.className = 'color-box';
+                colorBox.style.backgroundColor = color;
+                colorBox.setAttribute('data-color', color);
+                colorPalette.appendChild(colorBox);
+            });
+            
+            // Cortes de cabelo (carrossel)
+            const hairOptions = document.getElementById('hairOptions');
+            hairOptions.innerHTML = '';
+            faceData.hairStyles.forEach((style, index) => {
+                const images = [
+                    'https://images.unsplash.com/photo-1610878180933-123728745d22?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // French Bob
+                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // Long Bob
+                    'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // Pixie Cut
+                    'https://images.unsplash.com/photo-1517841903207-ec68ea191704?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // Corte em Camadas
+                    'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80'  // Curly Mullet
+                ];
+                const slide = document.createElement('div');
+                slide.className = 'glide__slide';
+                slide.innerHTML = `
+                    <div class="option-card">
+                        <div class="option-image" style="background-image: url('${images[index % images.length]}')"></div>
+                        <div class="option-content">
+                            <h4>${style}</h4>
+                            <p>Perfeito para rostos ${randomFaceShape}</p>
+                        </div>
+                    </div>
+                `;
+                hairOptions.appendChild(slide);
+            });
+            
+            // Cores de cabelo (carrossel)
+            const colorOptions = document.getElementById('colorOptions');
+            colorOptions.innerHTML = '';
+            faceData.hairColors.forEach((color, index) => {
+                const images = [
+                    'https://images.unsplash.com/photo-1610878180933-123728745d22?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // Ruivo Acobreado
+                    'https://images.unsplash.com/photo-1519681393784-d120732f3b33?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // Loiro Mel
+                    'https://images.unsplash.com/photo-1517841903207-ec68ea191704?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80', // Castanho Café
+                    'https://images.unsplash.com/photo-1562329265-95a6d7ef97af?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80'  // Ômbre Hair
+                ];
+                const slide = document.createElement('div');
+                slide.className = 'glide__slide';
+                slide.innerHTML = `
+                    <div class="option-card">
+                        <div class="option-image" style="background-image: url('${images[index % images.length]}')"></div>
+                        <div class="option-content">
+                            <h4>${color}</h4>
+                            <p>Realça sua beleza natural</p>
+                            <a href="#" class="affiliate-btn" target="_blank">Ver produtos</a>
+                        </div>
+                    </div>
+                `;
+                colorOptions.appendChild(slide);
+            });
+            
+            // Acessórios (carrossel)
+            const accessoryOptions = document.getElementById('accessoryOptions');
+            accessoryOptions.innerHTML = '';
+            faceData.accessories.forEach((accessory, index) => {
+                const images = [
+                    'https://images.unsplash.com/photo-1518998053901-5348d3961a04?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1587049633312-d4c9e2e89a9e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80',
+                    'https://images.unsplash.com/photo-1517841903207-ec68ea191704?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80'
+                ];
+                const slide = document.createElement('div');
+                slide.className = 'glide__slide';
+                slide.innerHTML = `
+                    <div class="option-card">
+                        <div class="option-image" style="background-image: url('${images[index % images.length]}')"></div>
+                        <div class="option-content">
+                            <h4>${accessory}</h4>
+                            <p>Harmoniza com seu formato facial</p>
+                            <a href="#" class="affiliate-btn" target="_blank">Comprar</a>
+                        </div>
+                    </div>
+                `;
+                accessoryOptions.appendChild(slide);
+            });
+            
+            // Produtos recomendados (carrossel)
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '';
+            beautyDatabase.hairProducts.forEach(product => {
+                const slide = document.createElement('div');
+                slide.className = 'glide__slide';
+                slide.innerHTML = `
+                    <div class="option-card">
+                        <div class="option-image" style="background-image: url('${product.image}')"></div>
+                        <div class="option-content">
+                            <h4>${product.name}</h4>
+                            <p>${product.desc}</p>
+                            <div class="product-price">${product.price}</div>
+                            <a href="${product.link}" class="affiliate-btn" target="_blank">Comprar</a>
+                        </div>
+                    </div>
+                `;
+                productList.appendChild(slide);
+            });
+        }
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '#f0e6ff';
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = '';
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '';
+            if (e.dataTransfer.files.length) {
+                selfieInput.files = e.dataTransfer.files;
+                const event = new Event('change');
+                selfieInput.dispatchEvent(event);
+            }
+        });
+    </script>
+</body>
+</html>
